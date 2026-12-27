@@ -1,0 +1,64 @@
+# ============================================================
+#  Inventario personal - archivos que NO deben subirse a GitHub
+# ============================================================
+
+# --- Datos personales de la app (¡lo más importante!) ----------
+# Base SQLite, fotos y respaldos que se generan al usar la app.
+# Contienen informacion privada: nunca subir al repositorio.
+datos/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# --- Python ------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# --- Pruebas y herramientas -------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+*.log
+
+# --- Entornos y secretos ----------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Editores / IDE ----------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# --- Sistema operativo -------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# --- Temporales ---------------------------------------------------
+*.tmp
+*.bak

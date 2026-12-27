@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">&#128230;</span>
+      <h1>Inventario</h1>
+    </div>
+    <div class="respaldo" id="respaldo">
+      <button type="button" class="btn btn-secundario" id="btn-respaldo" aria-haspopup="true" aria-expanded="false">Respaldo &#9662;</button>
+      <div class="menu-respaldo oculto" id="menu-respaldo" role="menu">
+        <button type="button" role="menuitem" id="btn-descargar-respaldo">Descargar copia de seguridad</button>
+        <button type="button" role="menuitem" id="btn-restaurar">Restaurar copia&hellip;</button>
+        <button type="button" role="menuitem" id="btn-exportar-csv">Exportar CSV</button>
+      </div>
+      <input type="file" id="archivo-restaurar" accept=".zip,application/zip" class="oculto">
+    </div>
+  </header>
+
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button type="button" class="pestana activa" data-vista="inventario" role="tab" aria-selected="true">Inventario</button>
+    <button type="button" class="pestana" data-vista="ubicaciones" role="tab" aria-selected="false">Ubicaciones</button>
+    <button type="button" class="pestana" data-vista="categorias" role="tab" aria-selected="false">Categorías</button>
+  </nav>
+
+  <main>
+    <section id="vista-inventario" class="vista activa" role="tabpanel">
+      <div class="barra-herramientas">
+        <input type="search" id="filtro-q" placeholder="Buscar por nombre, observación, categoría o ubicación&hellip;" aria-label="Buscar ítems">
+        <select id="filtro-categoria" aria-label="Filtrar por categoría"></select>
+        <select id="filtro-ubicacion" aria-label="Filtrar por ubicación"></select>
+        <button type="button" class="btn btn-primario" id="btn-nuevo-item">+ Nuevo ítem</button>
+      </div>
+      <p class="resumen" id="resumen-inventario"></p>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th class="col-foto">Foto</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Ubicación</th>
+              <th class="num">Cantidad</th>
+              <th class="acciones-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo-items"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="vista-ubicaciones" class="vista" role="tabpanel">
+      <div class="dos-paneles">
+        <div class="panel panel-arbol">
+          <div class="panel-cabecera">
+            <h2>Ubicaciones</h2>
+            <button type="button" class="btn btn-primario" id="btn-nueva-ubicacion">+ Nueva ubicación</button>
+          </div>
+          <div id="arbol-ubicaciones" class="arbol"></div>
+        </div>
+        <div class="panel panel-detalle">
+          <div id="detalle-ubicacion" class="detalle-ubicacion">
+            <p class="vacio">Seleccioná una ubicación del árbol para ver su contenido.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista-categorias" class="vista" role="tabpanel">
+      <div class="panel panel-categorias">
+        <div class="panel-cabecera">
+          <h2>Categorías</h2>
+          <button type="button" class="btn btn-primario" id="btn-nueva-categoria">+ Nueva categoría</button>
+        </div>
+        <div class="tabla-contenedor sin-sombra">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th class="num">Ítems</th>
+                <th class="acciones-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-categorias"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: crear / editar ítem -->
+  <div class="fondo-modal oculto" id="modal-item" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-item">
+    <div class="modal modal-grande">
+      <div class="modal-cabecera">
+        <h2 id="titulo-modal-item">Nuevo ítem</h2>
+        <button type="button" class="btn-icono" data-cerrar="modal-item" aria-label="Cerrar">&#10005;</button>
+      </div>
+      <form id="form-item" novalidate>
+        <div class="rejilla-form">
+          <div class="campo campo-completo">
+            <label for="item-nombre">Nombre *</label>
+            <input type="text" id="item-nombre" maxlength="200" required autocomplete="off" placeholder="Ej.: Destornillador Phillips, Cien años de soledad, Cable HDMI">
+          </div>
+          <div class="campo">
+            <label for="item-categoria">Categoría</label>
+            <select id="item-categoria"></select>
+          </div>
+          <div class="campo">
+            <label for="item-ubicacion">Ubicación</label>
+            <select id="item-ubicacion"></select>
+          </div>
+          <div class="campo">
+            <label for="item-cantidad">Cantidad</label>
+            <input type="number" id="item-cantidad" min="0" max="1000000" step="1" value="1" inputmode="numeric">
+          </div>
+          <div class="campo campo-completo">
+            <label for="item-observaciones">Observaciones</label>
+            <textarea id="item-observaciones" rows="4" maxlength="5000" placeholder="Ej.: comprado en 2023 por 25.000; tiene la tapa rayada; garantía hasta marzo; uno prestado a Juan"></textarea>
+          </div>
+          <div class="campo campo-completo">
+            <label for="item-foto">Foto (opcional: JPG, PNG o WEBP, máx. 10 MB)</label>
+            <div class="foto-editor">
+              <img id="item-foto-preview" class="foto-preview oculto" alt="Vista previa de la foto">
+              <div class="foto-controles">
+                <input type="file" id="item-foto" accept="image/jpeg,image/png,image/webp">
+                <button type="button" class="btn btn-secundario" id="btn-quitar-foto">Quitar foto</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="error-form oculto" id="item-error" role="alert"></p>
+        <div class="modal-pie">
+          <button type="button" class="btn btn-secundario" data-cerrar="modal-item">Cancelar</button>
+          <button type="submit" class="btn btn-primario" id="btn-guardar-item">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: crear / editar ubicación -->
+  <div class="fondo-modal oculto" id="modal-ubicacion" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-ubicacion">
+    <div class="modal">
+      <div class="modal-cabecera">
+        <h2 id="titulo-modal-ubicacion">Nueva ubicación</h2>
+        <button type="button" class="btn-icono" data-cerrar="modal-ubicacion" aria-label="Cerrar">&#10005;</button>
+      </div>
+      <form id="form-ubicacion" novalidate>
+        <div class="campo">
+          <label for="ubicacion-nombre">Nombre *</label>
+          <input type="text" id="ubicacion-nombre" maxlength="120" required autocomplete="off" placeholder="Ej.: Living, Biblioteca, Estante 2, Caja roja">
+        </div>
+        <div class="campo">
+          <label for="ubicacion-tipo">Tipo</label>
+          <select id="ubicacion-tipo">
+            <option value="">Sin tipo</option>
+            <option value="ambiente">Ambiente</option>
+            <option value="mueble">Mueble</option>
+            <option value="contenedor">Contenedor (estante, caja, cajón&hellip;)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="ubicacion-padre">Ubicación padre</label>
+          <select id="ubicacion-padre"></select>
+        </div>
+        <p class="error-form oculto" id="ubicacion-error" role="alert"></p>
+        <div class="modal-pie">
+          <button type="button" class="btn btn-secundario" data-cerrar="modal-ubicacion">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: crear / renombrar categoría -->
+  <div class="fondo-modal oculto" id="modal-categoria" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-categoria">
+    <div class="modal">
+      <div class="modal-cabecera">
+        <h2 id="titulo-modal-categoria">Nueva categoría</h2>
+        <button type="button" class="btn-icono" data-cerrar="modal-categoria" aria-label="Cerrar">&#10005;</button>
+      </div>
+      <form id="form-categoria" novalidate>
+        <div class="campo">
+          <label for="categoria-nombre">Nombre *</label>
+          <input type="text" id="categoria-nombre" maxlength="80" required autocomplete="off">
+        </div>
+        <p class="error-form oculto" id="categoria-error" role="alert"></p>
+        <div class="modal-pie">
+          <button type="button" class="btn btn-secundario" data-cerrar="modal-categoria">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: confirmación -->
+  <div class="fondo-modal oculto" id="modal-confirmar" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" aria-describedby="mensaje-confirmar">
+    <div class="modal">
+      <div class="modal-cabecera">
+        <h2 id="titulo-confirmar">Confirmar</h2>
+        <button type="button" class="btn-icono" data-cerrar="modal-confirmar" aria-label="Cerrar">&#10005;</button>
+      </div>
+      <p id="mensaje-confirmar" class="mensaje-confirmar"></p>
+      <div class="modal-pie">
+        <button type="button" class="btn btn-secundario" id="btn-confirmar-no">Cancelar</button>
+        <button type="button" class="btn btn-peligro" id="btn-confirmar-si">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
